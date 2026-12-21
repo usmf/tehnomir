@@ -84,9 +84,11 @@ requestForm.addEventListener('submit', async (e) => {
   errorMsg.classList.add('hidden');
 
   const formData = new FormData(requestForm);
+  // Замените значение во вторых кавычках на ваш ключ из Dashboard:
+formData.set("access_key", "c3814666-abe3-43a7-8b29-f8320f994491");
 
   try {
-    const response = await fetch(WEB3FORMS_URL, {
+    const response = await fetch(https://web3forms.com, {
       method: 'POST',
       body: formData
     });
