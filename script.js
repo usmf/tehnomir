@@ -1,0 +1,115 @@
+// 1. Переключение тёмной и светлой темы
+const themeToggleBtn = document.getElementById('theme-toggle');
+const body = document.body;
+
+if (localStorage.getItem('theme') === 'dark') {
+  body.classList.add('dark-theme');
+  themeToggleBtn.textContent = '☀️ Светлая тема';
+}
+
+themeToggleBtn.addEventListener('click', () => {
+  body.classList.toggle('dark-theme');
+  const isDark = body.classList.contains('dark-theme');
+  themeToggleBtn.textContent = isDark ? '☀️ Светлая тема' : '🌙 Темная тема';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+// 2. Фильтрация карточек по категориям
+const filterBtns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.card');
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const category = btn.dataset.filter;
+
+    cards.forEach(card => {
+      if (category === 'all' || card.dataset.category === category) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+});
+
+// 3. Модальное окно заявки
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const commentField = document.getElementById('client-comment');
+const repairBtn = document.getElementById('repair-btn');
+const closeModalBtn = document.getElementById('close-modal');
+const cardBtns = document.querySelectorAll('.card-btn');
+const requestForm = document.getElementById('request-form');
+const successMsg = document.getElementById('form-success');
+const errorMsg = document.getElementById('form-error');
+const submitBtn = document.getElementById('submit-btn');
+
+function openModal(title, defaultComment = '') {
+  modalTitle.textContent = title;
+  commentField.value = defaultComment;
+  successMsg.classList.add('hidden');
+  errorMsg.classList.add('hidden');
+  requestForm.classList.remove('hidden');
+  modal.classList.remove('hidden');
+}
+
+repairBtn.addEventListener('click', () => {
+  openModal('Заявка на ремонт', 'Требуется диагностика / ремонт: ');
+});
+
+cardBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const itemName = btn.dataset.item;
+    openModal(`Заказ: ${itemName}`, `Интересует категория «${itemName}».`);
+  });
+});
+
+closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) modal.classList.add('hidden');
+});
+
+// 4. Отправка формы на почту через Web3Forms
+const WEB3FORMS_URL = 'https://web3forms.com';
+
+requestForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const originalBtnText = submitBtn.textContent;
+  submitBtn.textContent = 'Отправка...';
+  submitBtn.disabled = true;
+  errorMsg.classList.add('hidden');
+
+  const formData = new FormData(requestForm);
+
+  try {
+    const response = await fetch(WEB3FORMS_URL, {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      requestForm.classList.add('hidden');
+      successMsg.classList.remove('hidden');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        requestForm.reset();
+        requestForm.classList.remove('hidden');
+        successMsg.classList.add('hidden');
+      }, 2500);
+    } else {
+      errorMsg.classList.remove('hidden');
+    }
+  } catch (error) {
+    errorMsg.classList.remove('hidden');
+  } finally {
+    submitBtn.textContent = originalBtnText;
+    submitBtn.disabled = false;
+  }
+});

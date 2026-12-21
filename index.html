@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ТехноМир — Продажа и Ремонт</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Фоновое видео материнской платы -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="bg.mp4" type="video/mp4">
+  </video>
+
+  <header class="header">
+    <div class="header-content">
+      <h1>ТехноМир</h1>
+      <p>Продажа и ремонт электроники любой сложности</p>
+    </div>
+    <div class="header-actions">
+      <button id="repair-btn" class="primary-btn">🛠 Заявка на ремонт</button>
+      <button id="theme-toggle" class="theme-btn">🌙 Темная тема</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Панель фильтрации -->
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Все категории</button>
+      <button class="filter-btn" data-filter="mobile">Смартфоны и планшеты</button>
+      <button class="filter-btn" data-filter="pc">Ноутбуки и мониторы</button>
+      <button class="filter-btn" data-filter="gadgets">Гаджеты и аудио</button>
+    </div>
+
+    <!-- Сетка товаров -->
+    <div class="grid">
+      <div class="card" data-category="mobile">
+        <img src="images/phone.jpg" alt="Смартфон">
+        <h3>Смартфоны</h3>
+        <p class="price">от 30 000 ₽</p>
+        <button class="card-btn" data-item="Смартфоны">Заказать / Узнать</button>
+      </div>
+
+      <div class="card" data-category="pc">
+        <img src="images/laptop.jpg" alt="Ноутбук">
+        <h3>Ноутбуки</h3>
+        <p class="price">от 50 000 ₽</p>
+        <button class="card-btn" data-item="Ноутбуки">Заказать / Узнать</button>
+      </div>
+
+      <div class="card" data-category="mobile">
+        <img src="images/tablet.jpg" alt="Планшет">
+        <h3>Планшеты</h3>
+        <p class="price">от 15 000 ₽</p>
+        <button class="card-btn" data-item="Планшеты">Заказать / Узнать</button>
+      </div>
+
+      <div class="card" data-category="pc">
+        <img src="images/monitor.jpg" alt="Монитор">
+        <h3>Мониторы</h3>
+        <p class="price">от 12 000 ₽</p>
+        <button class="card-btn" data-item="Мониторы">Заказать / Узнать</button>
+      </div>
+
+      <div class="card" data-category="gadgets">
+        <img src="images/watch.jpg" alt="Смарт-часы">
+        <h3>Смарт-часы</h3>
+        <p class="price">от 8 000 ₽</p>
+        <button class="card-btn" data-item="Смарт-часы">Заказать / Узнать</button>
+      </div>
+
+      <div class="card" data-category="gadgets">
+        <img src="images/audio.jpg" alt="Колонки">
+        <h3>Аудиосистемы</h3>
+        <p class="price">от 6 000 ₽</p>
+        <button class="card-btn" data-item="Аудиосистемы">Заказать / Узнать</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Раздел контактов и карты -->
+  <section class="contacts-section container">
+    <div class="contacts-grid">
+      <div class="contact-info">
+        <h2>Контакты и сервис-центр</h2>
+        <p class="contact-desc">Приходите на бесплатную диагностику или заберите заказ самовывозом.</p>
+        
+        <ul class="contact-list">
+          <li><strong>📍 Адрес:</strong> ул. Техническая, д. 42, офис 105</li>
+          <li><strong>📞 Телефон:</strong> <a href="tel:+79991234567">+7 (999) 123-45-67</a></li>
+          <li><strong>🕒 Режим работы:</strong> Пн–Вс с 10:00 до 21:00</li>
+          <li><strong>✉️ Почта:</strong> <a href="mailto:info@tehnomir.ru">info@tehnomir.ru</a></li>
+        </ul>
+      </div>
+
+      <div class="map-wrapper">
+        <iframe 
+          src="https://openstreetmap.org" 
+          loading="lazy" 
+          title="Карта проезда">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 ТехноМир — Продажа и ремонт электроники</p>
+  </footer>
+
+  <!-- Модальное окно заявки -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="close-modal" class="close-btn">&times;</button>
+      <h2 id="modal-title">Оставить заявку</h2>
+      <p class="modal-subtitle">Мы перезвоним в течение 15 минут</p>
+      
+      <form id="request-form">
+        <!-- Вставьте сюда ваш ключ из письма Web3Forms -->
+        <input type="hidden" name="access_key" value="ВАШ_КЛЮЧ_ОТ_WEB3FORMS">
+        <input type="hidden" name="subject" value="Новая заявка с сайта ТехноМир">
+
+        <input type="text" name="Имя" id="client-name" placeholder="Ваше имя" required>
+        <input type="tel" name="Телефон" id="client-phone" placeholder="Ваш телефон" required>
+        <textarea name="Комментарий" id="client-comment" rows="3" placeholder="Опишите проблему или интересующую модель"></textarea>
+        
+        <button type="submit" id="submit-btn" class="primary-btn full-width">Отправить заявку</button>
+      </form>
+      <p id="form-success" class="success-msg hidden">✅ Спасибо! Ваша заявка отправлена на почту.</p>
+      <p id="form-error" class="error-msg hidden">❌ Ошибка отправки. Попробуйте позже или позвоните нам.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
