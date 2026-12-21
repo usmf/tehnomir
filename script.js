@@ -77,19 +77,21 @@ const WEB3FORMS_URL = 'https://web3forms.com';
 
 requestForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  
+
   const originalBtnText = submitBtn.textContent;
   submitBtn.textContent = 'Отправка...';
   submitBtn.disabled = true;
   errorMsg.classList.add('hidden');
 
   const formData = new FormData(requestForm);
-  // Замените значение во вторых кавычках на ваш ключ из Dashboard:
-formData.set("access_key", "c3814666-abe3-43a7-8b29-f8320f994491");
+  formData.set('access_key', 'c3814666-abe3-43a7-8b29-f8320f994491');
 
   try {
-    const response = await fetch(https://web3forms.com, {
+    const response = await fetch(WEB3FORMS_URL, {
       method: 'POST',
+      headers: {
+        Accept: 'application/json'
+      },
       body: formData
     });
 
@@ -106,9 +108,11 @@ formData.set("access_key", "c3814666-abe3-43a7-8b29-f8320f994491");
         successMsg.classList.add('hidden');
       }, 2500);
     } else {
+      console.error('Web3Forms error:', result);
       errorMsg.classList.remove('hidden');
     }
   } catch (error) {
+    console.error('Network error:', error);
     errorMsg.classList.remove('hidden');
   } finally {
     submitBtn.textContent = originalBtnText;
