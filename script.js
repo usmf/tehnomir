@@ -8,8 +8,7 @@ if (localStorage.getItem('theme') === 'dark') {
 }
 
 themeToggleBtn.addEventListener('click', () => {
-  body.classList.toggle('dark-theme');
-  const isDark = body.classList.contains('dark-theme');
+  const isDark = body.classList.toggle('dark-theme');
   themeToggleBtn.textContent = isDark ? '☀️ Светлая тема' : '🌙 Темная тема';
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
 });
@@ -24,13 +23,9 @@ filterBtns.forEach(btn => {
     btn.classList.add('active');
 
     const category = btn.dataset.filter;
-
     cards.forEach(card => {
-      if (category === 'all' || card.dataset.category === category) {
-        card.classList.remove('hidden');
-      } else {
-        card.classList.add('hidden');
-      }
+      const visible = category === 'all' || card.dataset.category === category;
+      card.classList.toggle('hidden', !visible);
     });
   });
 });
@@ -46,11 +41,10 @@ const requestForm = document.getElementById('request-form');
 const successMsg = document.getElementById('form-success');
 const errorMsg = document.getElementById('form-error');
 const submitBtn = document.getElementById('submit-btn');
-
 let closeTimer = null;
 
 function openModal(title, defaultComment = '') {
-  // Отменяем отложенное закрытие после прошлой отправки и очищаем форму
+  // Отменяем отложенное закрытие после прошлой отправки
   if (closeTimer) {
     clearTimeout(closeTimer);
     closeTimer = null;
@@ -81,7 +75,7 @@ modal.addEventListener('click', (e) => {
   if (e.target === modal) modal.classList.add('hidden');
 });
 
-// 4. Отправка формы на почту через Web3Forms (JSON)
+// 4. Отправка формы через Web3Forms
 const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 requestForm.addEventListener('submit', async (e) => {
@@ -93,40 +87,29 @@ requestForm.addEventListener('submit', async (e) => {
   errorMsg.classList.add('hidden');
 
   const formData = new FormData(requestForm);
-  const payload = Object.fromEntries(formData);
-  payload.subject = modalTitle.textContent || 'Новая заявка с сайта ТехноМир';
+  formData.set('subject', modalTitle.textContent);
 
   try {
     const response = await fetch(WEB3FORMS_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify(payload)
+      headers: { Accept: 'application/json' },
+      body: formData
     });
-
     const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message);
 
-    if (response.ok && result.success) {
-      requestForm.classList.add('hidden');
-      successMsg.classList.remove('hidden');
+    requestForm.classList.add('hidden');
+    successMsg.classList.remove('hidden');
 
-      closeTimer = setTimeout(() => {
-        modal.classList.add('hidden');
-        requestForm.reset();
-        requestForm.classList.remove('hidden');
-        successMsg.classList.add('hidden');
-        closeTimer = null;
-      }, 2500);
-    } else {
-      console.error('Web3Forms error:', response.status, result);
-      errorMsg.textContent = `❌ Код ${response.status}: ${result.message || result.error || 'Ошибка отправки'}`;
-      errorMsg.classList.remove('hidden');
-    }
+    closeTimer = setTimeout(() => {
+      modal.classList.add('hidden');
+      requestForm.reset();
+      requestForm.classList.remove('hidden');
+      successMsg.classList.add('hidden');
+      closeTimer = null;
+    }, 2500);
   } catch (error) {
-    console.error('Network error:', error);
-    errorMsg.textContent = `❌ Ошибка сети: ${error.message}`;
+    console.error('Ошибка отправки:', error);
     errorMsg.classList.remove('hidden');
   } finally {
     submitBtn.textContent = originalBtnText;
