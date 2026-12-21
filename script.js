@@ -73,7 +73,7 @@ modal.addEventListener('click', (e) => {
 });
 
 // 4. Отправка формы на почту через Web3Forms
-const WEB3FORMS_URL = 'https://web3forms.com';
+const WEB3FORMS_URL = 'https://' + 'api.web3forms.com' + '/submit';
 
 requestForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -85,6 +85,7 @@ requestForm.addEventListener('submit', async (e) => {
 
   const formData = new FormData(requestForm);
   formData.set('access_key', 'c3814666-abe3-43a7-8b29-f8320f994491');
+  formData.set('subject', modalTitle.textContent || 'Новая заявка с сайта ТехноМир');
 
   try {
     const response = await fetch(WEB3FORMS_URL, {
@@ -97,7 +98,7 @@ requestForm.addEventListener('submit', async (e) => {
 
     const result = await response.json();
 
-    if (result.success) {
+    if (response.ok && result.success) {
       requestForm.classList.add('hidden');
       successMsg.classList.remove('hidden');
 
@@ -109,10 +110,12 @@ requestForm.addEventListener('submit', async (e) => {
       }, 2500);
     } else {
       console.error('Web3Forms error:', result);
+      errorMsg.textContent = `❌ ${result.message || 'Ошибка отправки. Попробуйте позже или позвоните нам.'}`;
       errorMsg.classList.remove('hidden');
     }
   } catch (error) {
     console.error('Network error:', error);
+    errorMsg.textContent = `❌ Ошибка сети: ${error.message}`;
     errorMsg.classList.remove('hidden');
   } finally {
     submitBtn.textContent = originalBtnText;
