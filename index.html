@@ -95,11 +95,9 @@
       </div>
 
       <div class="map-wrapper">
-        <iframe 
-          src="https://openstreetmap.org" 
-          loading="lazy" 
-          title="Карта проезда">
-        </iframe>
+        <a href="https://www.openstreetmap.org/search?query=%D1%83%D0%BB.%20%D0%A2%D0%B5%D1%85%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%2C%2042" target="_blank" rel="noopener noreferrer">
+          🗺 Открыть адрес на карте
+        </a>
       </div>
     </div>
   </section>
@@ -116,9 +114,10 @@
       <p class="modal-subtitle">Мы перезвоним в течение 15 минут</p>
       
       <form id="request-form">
-        <!-- Вставьте сюда ваш ключ из письма Web3Forms -->
+        <!-- Ключ Web3Forms; тема письма задаётся в script.js -->
         <input type="hidden" name="access_key" value="c3814666-abe3-43a7-8b29-f8320f994491">
-        <input type="hidden" name="subject" value="Новая заявка с сайта ТехноМир">
+        <!-- Ловушка для спам-ботов -->
+        <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off">
 
         <input type="text" name="Имя" id="client-name" placeholder="Ваше имя" required>
         <input type="tel" name="Телефон" id="client-phone" placeholder="Ваш телефон" required>
@@ -131,6 +130,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
