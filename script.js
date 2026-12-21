@@ -47,25 +47,16 @@ const successMsg = document.getElementById('form-success');
 const errorMsg = document.getElementById('form-error');
 const submitBtn = document.getElementById('submit-btn');
 
-// Автоматически задаём id и name полям без них
-requestForm.querySelectorAll('input, textarea, select').forEach((field, index) => {
-  if (!field.id) {
-    field.id = `request-field-${index + 1}`;
-  }
-  if (!field.name) {
-    if (field.type === 'tel') {
-      field.name = 'phone';
-    } else if (field.type === 'email') {
-      field.name = 'email';
-    } else if (field.tagName === 'TEXTAREA') {
-      field.name = 'message';
-    } else {
-      field.name = 'name';
-    }
-  }
-});
+let closeTimer = null;
 
 function openModal(title, defaultComment = '') {
+  // Отменяем отложенное закрытие после прошлой отправки и очищаем форму
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    requestForm.reset();
+  }
+
   modalTitle.textContent = title;
   commentField.value = defaultComment;
   successMsg.classList.add('hidden');
@@ -91,7 +82,7 @@ modal.addEventListener('click', (e) => {
 });
 
 // 4. Отправка формы на почту через Web3Forms (JSON)
-const WEB3FORMS_URL = 'https://' + 'api' + '.' + 'web3forms' + '.' + 'com' + '/' + 'submit';
+const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 requestForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -103,13 +94,7 @@ requestForm.addEventListener('submit', async (e) => {
 
   const formData = new FormData(requestForm);
   const payload = Object.fromEntries(formData);
-  payload.access_key = 'c3814666-abe3-43a7-8b29-f8320f994491';
   payload.subject = modalTitle.textContent || 'Новая заявка с сайта ТехноМир';
-  payload.from_name = 'ТехноМир';
-
-  if (commentField && !payload.message) {
-    payload.message = commentField.value.trim();
-  }
 
   try {
     const response = await fetch(WEB3FORMS_URL, {
@@ -121,23 +106,18 @@ requestForm.addEventListener('submit', async (e) => {
       body: JSON.stringify(payload)
     });
 
-    const rawText = await response.text();
-    let result = {};
-    try {
-      result = JSON.parse(rawText);
-    } catch {
-      result = { message: rawText };
-    }
+    const result = await response.json();
 
     if (response.ok && result.success) {
       requestForm.classList.add('hidden');
       successMsg.classList.remove('hidden');
 
-      setTimeout(() => {
+      closeTimer = setTimeout(() => {
         modal.classList.add('hidden');
         requestForm.reset();
         requestForm.classList.remove('hidden');
         successMsg.classList.add('hidden');
+        closeTimer = null;
       }, 2500);
     } else {
       console.error('Web3Forms error:', response.status, result);
